@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="vi" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}WMS{% endblock %} | Hệ thống Quản lý Kho</title>
+
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- FontAwesome 6 -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Custom CSS -->
+    <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+
+    <style>
+        :root {
+            --sidebar-width: 260px;
+            --sidebar-bg: #1e293b;
+            --sidebar-hover: #334155;
+            --sidebar-active: #3b82f6;
+            --topbar-height: 60px;
+        }
+
+        * { font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #f1f5f9;
+            overflow-x: hidden;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--sidebar-bg);
+            color: #cbd5e1;
+            z-index: 1040;
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-brand {
+            height: var(--topbar-height);
+            display: flex;
+            align-items: center;
+            padding: 0 1.25rem;
+            background: #0f172a;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #fff;
+            letter-spacing: 0.5px;
+        }
+
+        .sidebar-brand i {
+            font-size: 1.4rem;
+            margin-right: 10px;
+            color: #3b82f6;
+        }
+
+        .sidebar-menu {
+            padding: 0.75rem 0;
+        }
+
+        .sidebar-heading {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1.2px;
+            color: #64748b;
+            padding: 0.75rem 1.25rem 0.35rem;
+            font-weight: 600;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            padding: 0.6rem 1.25rem;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.875rem;
+            border-left: 3px solid transparent;
+            transition: all 0.15s ease;
+        }
+
+        .sidebar-link:hover {
+            background: var(--sidebar-hover);
+            color: #fff;
+        }
+
+        .sidebar-link.active {
+            background: rgba(59, 130, 246, 0.15);
+            color: #60a5fa;
+            border-left-color: var(--sidebar-active);
+            font-weight: 500;
+        }
+
+        .sidebar-link i {
+            width: 22px;
+            text-align: center;
+            margin-right: 12px;
+            font-size: 0.95rem;
+        }
+
+        .sidebar-badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            position: fixed;
+            top: 0;
+            left: var(--sidebar-width);
+            right: 0;
+            height: var(--topbar-height);
+            background: #fff;
+            border-bottom: 1px solid #e2e8f0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            z-index: 1030;
+        }
+
+        .topbar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.25rem;
+            color: #475569;
+            cursor: pointer;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--topbar-height);
+            padding: 1.5rem;
+            min-height: calc(100vh - var(--topbar-height));
+        }
+
+        /* ===== CARDS ===== */
+        .stat-card {
+            border: none;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .stat-card .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        /* ===== PAGE HEADER ===== */
+        .page-header {
+            margin-bottom: 1.5rem;
+        }
+        .page-header h2 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: #1e293b;
+            margin: 0;
+        }
+        .breadcrumb {
+            font-size: 0.8rem;
+            margin: 0;
+        }
+
+        /* ===== TABLE ===== */
+        .table-wms thead {
+            background: #f8fafc;
+        }
+        .table-wms th {
+            font-weight: 600;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+            border-bottom-width: 1px;
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 991.98px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.show { transform: translateX(0); }
+            .topbar { left: 0; }
+            .main-content { margin-left: 0; }
+            .topbar-toggle { display: block; }
+        }
+
+        /* ===== SCROLLBAR ===== */
+        .sidebar::-webkit-scrollbar { width: 4px; }
+        .sidebar::-webkit-scrollbar-thumb { background: #475569; border-radius: 4px; }
+
+        /* ===== STATUS BADGES ===== */
+        .badge-pending { background: #fef3c7; color: #92400e; }
+        .badge-processing { background: #dbeafe; color: #1e40af; }
+        .badge-completed { background: #d1fae5; color: #065f46; }
+        .badge-shipped { background: #e0e7ff; color: #3730a3; }
+        .badge-cancelled { background: #fee2e2; color: #991b1b; }
+
+        /* ===== CUSTOM FORM ===== */
+        .form-control:focus, .form-select:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.12);
+        }
+        .card { border: none; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .card-header { background: #f8fafc; border-bottom: 1px solid #e2e8f0; font-weight: 600; }
+
+        /* ===== ACTION BUTTONS ===== */
+        .btn-icon { width: 32px; height: 32px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; }
+
+        /* ===== PAGINATION ===== */
+        .pagination .page-link { border-radius: 8px; margin: 0 2px; font-size: 0.85rem; border: none; color: #475569; }
+        .pagination .page-item.active .page-link { background: #3b82f6; color: #fff; }
+
+        /* ===== EMPTY STATE ===== */
+        .empty-state { padding: 3rem 1rem; text-align: center; }
+        .empty-state i { font-size: 3rem; color: #cbd5e1; margin-bottom: 1rem; }
+        .empty-state p { color: #94a3b8; font-size: 0.9rem; }
+
+        /* ===== LOW STOCK ROW ===== */
+        .table-wms tr.low-stock td { background: #fef2f2; }
+    </style>
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+{% if current_user.is_authenticated %}
+<!-- ===== SIDEBAR ===== -->
+<nav class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <i class="fas fa-warehouse"></i> Tuấn Minh Anh
+    </div>
+    <div class="sidebar-menu">
+        <!-- Dashboard -->
+        <div class="sidebar-heading">Tổng quan</div>
+        <a href="{{ url_for('dashboard.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('dashboard') %}active{% endif %}">
+            <i class="fas fa-chart-pie"></i> Dashboard
+        </a>
+
+        <!-- Danh mục -->
+        <div class="sidebar-heading">Quản lý danh mục</div>
+        <a href="{{ url_for('products.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('products') %}active{% endif %}">
+            <i class="fas fa-boxes-stacked"></i> Sản phẩm
+        </a>
+        <a href="{{ url_for('suppliers.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('suppliers') %}active{% endif %}">
+            <i class="fas fa-truck-field"></i> Nhà cung cấp
+        </a>
+        <a href="{{ url_for('customers.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('customers') %}active{% endif %}">
+            <i class="fas fa-users"></i> Khách hàng
+        </a>
+
+        <!-- Nghiệp vụ kho -->
+        <div class="sidebar-heading">Nghiệp vụ kho</div>
+        <a href="{{ url_for('inbound.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('inbound') %}active{% endif %}">
+            <i class="fas fa-arrow-right-to-bracket text-success"></i> Nhập kho
+        </a>
+        <a href="{{ url_for('outbound.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('outbound') %}active{% endif %}">
+            <i class="fas fa-arrow-right-from-bracket text-danger"></i> Xuất kho
+        </a>
+        <a href="{{ url_for('inventory.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('inventory') %}active{% endif %}">
+            <i class="fas fa-clipboard-check"></i> Kiểm kê
+        </a>
+
+        <!-- Đơn hàng -->
+        <div class="sidebar-heading">Đơn hàng</div>
+        <a href="{{ url_for('orders.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('orders') %}active{% endif %}">
+            <i class="fas fa-file-invoice"></i> Đơn đặt hàng
+        </a>
+
+        <!-- Báo cáo -->
+        <div class="sidebar-heading">Báo cáo</div>
+        <a href="{{ url_for('reports.index') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('reports') %}active{% endif %}">
+            <i class="fas fa-chart-bar"></i> Báo cáo & Thẻ kho
+        </a>
+
+        {% if current_user.is_admin %}
+        <!-- Admin -->
+        <div class="sidebar-heading">Quản trị</div>
+        <a href="{{ url_for('admin.users') }}"
+           class="sidebar-link {% if request.endpoint and request.endpoint.startswith('admin') %}active{% endif %}">
+            <i class="fas fa-user-shield"></i> Quản lý nhân viên
+        </a>
+        {% endif %}
+
+        <!-- Cảnh báo tồn kho -->
+        {% if low_stock_count > 0 %}
+        <div class="sidebar-heading">Cảnh báo</div>
+        <a href="{{ url_for('products.index') }}?filter=low_stock"
+           class="sidebar-link text-warning">
+            <i class="fas fa-triangle-exclamation"></i> Sắp hết hàng
+            <span class="badge bg-warning text-dark sidebar-badge">{{ low_stock_count }}</span>
+        </a>
+        {% endif %}
+    </div>
+</nav>
+
+<!-- ===== TOPBAR ===== -->
+<header class="topbar">
+    <div class="d-flex align-items-center">
+        <button class="topbar-toggle me-3" onclick="document.getElementById('sidebar').classList.toggle('show')">
+            <i class="fas fa-bars"></i>
+        </button>
+        <nav aria-label="breadcrumb">
+            {% block breadcrumb %}{% endblock %}
+        </nav>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+        <!-- Notification bell -->
+        {% if low_stock_count > 0 %}
+        <a href="{{ url_for('products.index') }}?filter=low_stock" class="position-relative text-decoration-none text-secondary">
+            <i class="fas fa-bell fs-5"></i>
+            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger" style="font-size:0.6rem;">
+                {{ low_stock_count }}
+            </span>
+        </a>
+        {% endif %}
+
+        <!-- User dropdown -->
+        <div class="dropdown">
+            <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle text-secondary"
+               data-bs-toggle="dropdown">
+                <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center me-2"
+                     style="width:34px;height:34px;font-size:0.8rem;font-weight:600;">
+                    {{ current_user.full_name[0]|upper }}
+                </div>
+                <div class="d-none d-sm-block">
+                    <div class="fw-semibold text-dark" style="font-size:0.85rem;">{{ current_user.full_name }}</div>
+                    <div style="font-size:0.7rem;margin-top:-2px;"
+                         class="{% if current_user.is_admin %}text-primary{% else %}text-muted{% endif %}">
+                        {{ 'Quản trị viên' if current_user.is_admin else 'Nhân viên kho' }}
+                    </div>
+                </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                <li>
+                    <a class="dropdown-item" href="{{ url_for('auth.change_password') }}">
+                        <i class="fas fa-key me-2 text-muted"></i>Đổi mật khẩu
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                        <i class="fas fa-right-from-bracket me-2"></i>Đăng xuất
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>
+
+<!-- ===== MAIN CONTENT ===== -->
+<main class="main-content">
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="position-fixed top-0 end-0 p-3" style="z-index:1100;margin-top:65px;">
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert"
+             style="min-width:300px;">
+            {% if category == 'success' %}<i class="fas fa-check-circle me-2"></i>
+            {% elif category == 'danger' %}<i class="fas fa-xmark-circle me-2"></i>
+            {% elif category == 'warning' %}<i class="fas fa-triangle-exclamation me-2"></i>
+            {% else %}<i class="fas fa-info-circle me-2"></i>{% endif %}
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+</main>
+
+{% else %}
+<!-- Nếu chưa đăng nhập: chỉ render content (trang login) -->
+{% block content_noauth %}{% endblock %}
+{% endif %}
+
+<!-- Bootstrap 5 JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Custom JS -->
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
+<script>
+    // Auto-dismiss flash messages after 4s
+    document.addEventListener('DOMContentLoaded', function() {
+        setTimeout(function() {
+            document.querySelectorAll('.alert').forEach(function(alert) {
+                var bsAlert = bootstrap.Alert.getOrCreateInstance(alert);
+                bsAlert.close();
+            });
+        }, 4000);
+
+        // Close sidebar on mobile when clicking outside
+        document.addEventListener('click', function(e) {
+            var sidebar = document.getElementById('sidebar');
+            if (sidebar && sidebar.classList.contains('show')) {
+                if (!sidebar.contains(e.target) && !e.target.closest('.topbar-toggle')) {
+                    sidebar.classList.remove('show');
+                }
+            }
+        });
+    });
+</script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

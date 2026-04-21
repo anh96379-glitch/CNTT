@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Báo cáo{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Báo cáo</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-chart-bar me-2 text-primary"></i>Trung tâm Báo cáo</h2>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-id-card-clip text-success" style="font-size:3rem;"></i>
+                <h4 class="mt-3">Thẻ kho (Stock Card)</h4>
+                <p class="text-muted">Xem toàn bộ lịch sử biến động tồn kho của từng sản phẩm: nhập, xuất, điều chỉnh.</p>
+                <a href="{{ url_for('reports.stock_card') }}" class="btn btn-success">
+                    <i class="fas fa-arrow-right me-1"></i>Xem thẻ kho
+                </a>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-body text-center py-5">
+                <i class="fas fa-arrows-left-right text-primary" style="font-size:3rem;"></i>
+                <h4 class="mt-3">Báo cáo Xuất Nhập Tồn</h4>
+                <p class="text-muted">Tổng hợp số lượng nhập, xuất, điều chỉnh trong khoảng thời gian bất kỳ.</p>
+                <a href="{{ url_for('reports.inout_report') }}" class="btn btn-primary">
+                    <i class="fas fa-arrow-right me-1"></i>Xem báo cáo
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% block title %}{{ order.code }}{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('inbound.index') }}">Phiếu nhập</a></li>
+    <li class="breadcrumb-item active">{{ order.code }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2>
+        <i class="fas fa-file-import me-2 text-success"></i>{{ order.code }}
+        {% if order.status == 'completed' %}
+        <span class="badge badge-completed ms-2">Hoàn tất</span>
+        {% elif order.status == 'cancelled' %}
+        <span class="badge badge-cancelled ms-2">Đã hủy</span>
+        {% else %}
+        <span class="badge badge-pending ms-2">Đang chờ</span>
+        {% endif %}
+    </h2>
+    <a href="{{ url_for('inbound.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+</div>
+
+<!-- Order Info -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <small class="text-muted d-block">Nhà cung cấp</small>
+                <strong><a href="{{ url_for('suppliers.detail', id=order.supplier.id) }}">{{ order.supplier.name }}</a></strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Người tạo</small>
+                <strong>{{ order.created_by_user.full_name }}</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Ngày tạo</small>
+                <strong>{{ order.created_at|datefmt }}</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Tổng tiền</small>
+                <strong class="text-primary fs-5">{{ order.total_amount|currency }}</strong>
+            </div>
+            {% if order.notes %}
+            <div class="col-12">
+                <small class="text-muted d-block">Ghi chú</small>
+                <span>{{ order.notes }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Add Item Form (only if pending) -->
+{% if order.status == 'pending' %}
+<div class="card mb-3">
+    <div class="card-header bg-success bg-opacity-10"><i class="fas fa-plus me-1"></i>Thêm sản phẩm vào phiếu</div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('inbound.add_item', id=order.id) }}" class="row g-2 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Sản phẩm</label>
+                <select name="product_id" class="form-select form-select-sm" id="product_select" required onchange="loadProductInfo(this.value)">
+                    <option value="">-- Chọn sản phẩm --</option>
+                    {% for p in products %}
+                    <option value="{{ p.id }}">{{ p.sku }} - {{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label">Số lượng</label>
+                <input type="number" name="quantity" class="form-control form-control-sm" min="1" value="1" required>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Đơn giá nhập</label>
+                <input type="number" name="unit_price" id="unit_price" class="form-control form-control-sm" min="0" step="1000" required>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-success btn-sm w-100"><i class="fas fa-plus me-1"></i>Thêm</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<!-- Items Table -->
+<div class="card mb-3">
+    <div class="card-header"><i class="fas fa-list me-1"></i>Danh sách sản phẩm</div>
+    <div class="card-body p-0">
+        {% if items %}
+        <div class="table-responsive">
+            <table class="table table-wms table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>SKU</th>
+                        <th>Sản phẩm</th>
+                        <th class="text-center">SL</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thành tiền</th>
+                        {% if order.status == 'pending' %}
+                        <th class="text-center" style="width:60px;">Xóa</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items %}
+                    <tr>
+                        <td>{{ loop.index }}</td>
+                        <td><code>{{ item.product.sku }}</code></td>
+                        <td>{{ item.product.name }}</td>
+                        <td class="text-center">{{ item.quantity }}</td>
+                        <td class="text-end">{{ item.unit_price|currency }}</td>
+                        <td class="text-end fw-bold">{{ item.subtotal|currency }}</td>
+                        {% if order.status == 'pending' %}
+                        <td class="text-center">
+                            <form method="POST" action="{{ url_for('inbound.remove_item', id=order.id, item_id=item.id) }}"
+                                  onsubmit="return confirm('Xóa sản phẩm này?')">
+                                <button class="btn btn-icon btn-outline-danger btn-sm">
+                                    <i class="fas fa-times" style="font-size:0.7rem;"></i>
+                                </button>
+                            </form>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <td colspan="{% if order.status == 'pending' %}5{% else %}4{% endif %}" class="text-end"><strong>Tổng cộng:</strong></td>
+                        <td class="text-end"><strong class="text-primary">{{ order.total_amount|currency }}</strong></td>
+                        {% if order.status == 'pending' %}<td></td>{% endif %}
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+            <i class="fas fa-box-open"></i>
+            <p>Chưa có sản phẩm nào trong phiếu.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Actions -->
+{% if order.status == 'pending' %}
+<div class="d-flex gap-2">
+    <form method="POST" action="{{ url_for('inbound.complete', id=order.id) }}"
+          onsubmit="return confirm('Hoàn tất phiếu nhập? Tồn kho sẽ được cập nhật!')">
+        <button class="btn btn-success"><i class="fas fa-check me-1"></i>Hoàn tất nhập kho</button>
+    </form>
+    <form method="POST" action="{{ url_for('inbound.cancel', id=order.id) }}"
+          onsubmit="return confirm('Hủy phiếu nhập này?')">
+        <button class="btn btn-outline-danger"><i class="fas fa-ban me-1"></i>Hủy phiếu</button>
+    </form>
+</div>
+{% endif %}
+{% endblock %}

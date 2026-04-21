@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Tạo kiểm kê{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('inventory.index') }}">Kiểm kê</a></li>
+    <li class="breadcrumb-item active">Tạo mới</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-clipboard-check me-2 text-primary"></i>Tạo kiểm kê kho</h2>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Sản phẩm <span class="text-danger">*</span></label>
+                    <select name="product_id" class="form-select" id="product_select" required onchange="showSystemQty(this)">
+                        <option value="">-- Chọn sản phẩm --</option>
+                        {% for p in products %}
+                        <option value="{{ p.id }}" data-qty="{{ p.quantity }}">{{ p.sku }} - {{ p.name }} (Tồn HT: {{ p.quantity }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Tồn kho hệ thống</label>
+                    <input type="text" class="form-control" id="system_qty" disabled value="—">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Số lượng thực tế <span class="text-danger">*</span></label>
+                    <input type="number" name="actual_quantity" class="form-control" min="0" required placeholder="Đếm thực tế">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Lý do chênh lệch / Ghi chú</label>
+                    <textarea name="reason" class="form-control" rows="2" placeholder="Ghi rõ lý do nếu có chênh lệch"></textarea>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-check me-1"></i>Xác nhận kiểm kê</button>
+                <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header"><i class="fas fa-info-circle me-1"></i>Hướng dẫn</div>
+    <div class="card-body">
+        <ul class="mb-0">
+            <li>Chọn sản phẩm cần kiểm kê, hệ thống sẽ hiển thị tồn kho hiện tại.</li>
+            <li>Nhập số lượng thực tế sau khi đếm kho.</li>
+            <li>Nếu có chênh lệch, hệ thống sẽ <strong>tự động điều chỉnh tồn kho</strong> và ghi log.</li>
+            <li>Nếu khớp, hệ thống ghi nhận kết quả kiểm kê thành công.</li>
+        </ul>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function showSystemQty(select) {
+    const opt = select.options[select.selectedIndex];
+    document.getElementById('system_qty').value = opt.dataset.qty || '—';
+}
+</script>
+{% endblock %}

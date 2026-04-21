@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hóa đơn {{ order.code }}</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', Arial, sans-serif; font-size: 13px; color: #333; padding: 20px; }
+        .invoice-container { max-width: 800px; margin: 0 auto; }
+
+        .header { text-align: center; margin-bottom: 30px; border-bottom: 2px solid #333; padding-bottom: 15px; }
+        .header h1 { font-size: 24px; text-transform: uppercase; margin-bottom: 5px; }
+        .header p { color: #666; font-size: 12px; }
+
+        .invoice-meta { display: flex; justify-content: space-between; margin-bottom: 25px; }
+        .invoice-meta .block { width: 48%; }
+        .invoice-meta .block h3 { font-size: 13px; color: #666; text-transform: uppercase; margin-bottom: 8px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+        .invoice-meta .block p { margin-bottom: 3px; }
+
+        .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
+        .items-table th { background: #f8f9fa; border: 1px solid #dee2e6; padding: 8px 10px; text-align: left; font-size: 12px; text-transform: uppercase; }
+        .items-table td { border: 1px solid #dee2e6; padding: 7px 10px; }
+        .items-table .text-end { text-align: right; }
+        .items-table .text-center { text-align: center; }
+        .items-table tfoot td { font-weight: bold; background: #f8f9fa; }
+
+        .total-row { font-size: 16px; }
+
+        .footer { margin-top: 40px; display: flex; justify-content: space-between; text-align: center; }
+        .footer .sign-block { width: 30%; }
+        .footer .sign-block p:first-child { font-weight: bold; margin-bottom: 60px; }
+        .footer .sign-block p:last-child { font-style: italic; font-size: 11px; color: #999; }
+
+        .notes { margin-top: 15px; padding: 10px; background: #f9f9f9; border-radius: 4px; font-size: 12px; }
+
+        @media print {
+            body { padding: 0; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="no-print" style="text-align:center; margin-bottom:20px;">
+        <button onclick="window.print()" style="padding:8px 24px; font-size:14px; cursor:pointer; background:#3b82f6; color:#fff; border:none; border-radius:4px;">
+            <i class="fas fa-print"></i> In hóa đơn
+        </button>
+        <a href="{{ url_for('orders.detail', id=order.id) }}" style="margin-left:10px; color:#666;">← Quay lại đơn hàng</a>
+    </div>
+
+    <div class="invoice-container">
+        <div class="header">
+            <h1>Hóa đơn bán hàng</h1>
+            <p>HỆ THỐNG QUẢN LÝ KHO - WMS</p>
+        </div>
+
+        <div class="invoice-meta">
+            <div class="block">
+                <h3>Thông tin đơn hàng</h3>
+                <p><strong>Mã đơn:</strong> {{ order.code }}</p>
+                <p><strong>Ngày tạo:</strong> {{ order.created_at|datefmt }}</p>
+                <p><strong>Trạng thái:</strong> {{ order.status_label }}</p>
+                <p><strong>Nhân viên:</strong> {{ order.created_by_user.full_name }}</p>
+            </div>
+            <div class="block">
+                <h3>Khách hàng</h3>
+                <p><strong>{{ order.customer.name }}</strong></p>
+                {% if order.customer.phone %}<p>SĐT: {{ order.customer.phone }}</p>{% endif %}
+                {% if order.customer.email %}<p>Email: {{ order.customer.email }}</p>{% endif %}
+                {% if order.customer.address %}<p>Địa chỉ: {{ order.customer.address }}</p>{% endif %}
+                {% if order.customer.tax_code %}<p>MST: {{ order.customer.tax_code }}</p>{% endif %}
+            </div>
+        </div>
+
+        <table class="items-table">
+            <thead>
+                <tr>
+                    <th style="width:40px;" class="text-center">#</th>
+                    <th>Sản phẩm</th>
+                    <th style="width:60px;">ĐVT</th>
+                    <th class="text-center" style="width:70px;">SL</th>
+                    <th class="text-end" style="width:120px;">Đơn giá</th>
+                    <th class="text-end" style="width:130px;">Thành tiền</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td class="text-center">{{ loop.index }}</td>
+                    <td>{{ item.product.name }} <small style="color:#999;">({{ item.product.sku }})</small></td>
+                    <td>{{ item.product.unit }}</td>
+                    <td class="text-center">{{ item.quantity }}</td>
+                    <td class="text-end">{{ item.unit_price|currency }}</td>
+                    <td class="text-end">{{ item.subtotal|currency }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+            <tfoot>
+                <tr class="total-row">
+                    <td colspan="5" class="text-end">TỔNG CỘNG:</td>
+                    <td class="text-end">{{ order.total_amount|currency }}</td>
+                </tr>
+            </tfoot>
+        </table>
+
+        {% if order.notes %}
+        <div class="notes">
+            <strong>Ghi chú:</strong> {{ order.notes }}
+        </div>
+        {% endif %}
+
+        <div class="footer">
+            <div class="sign-block">
+                <p>Người mua hàng</p>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+            <div class="sign-block">
+                <p>Người giao hàng</p>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+            <div class="sign-block">
+                <p>Người lập phiếu</p>
+                <p>(Ký, ghi rõ họ tên)</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

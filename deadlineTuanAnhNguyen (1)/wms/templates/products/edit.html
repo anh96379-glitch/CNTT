@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Sửa: {{ product.name }}{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products.index') }}">Sản phẩm</a></li>
+    <li class="breadcrumb-item active">Chỉnh sửa</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-pen-to-square me-2 text-warning"></i>Chỉnh sửa: {{ product.name }}</h2>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" enctype="multipart/form-data">
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label">Mã SKU</label>
+                    <input type="text" class="form-control" value="{{ product.sku }}" disabled>
+                    <small class="text-muted">Không thể thay đổi SKU</small>
+                </div>
+                <div class="col-md-8">
+                    <label class="form-label">Tên sản phẩm <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" value="{{ product.name }}" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Danh mục</label>
+                    <select name="category_id" class="form-select">
+                        <option value="">-- Chọn danh mục --</option>
+                        {% for c in categories %}
+                        <option value="{{ c.id }}" {% if product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Đơn vị tính</label>
+                    <input type="text" name="unit" class="form-control" value="{{ product.unit }}">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Ảnh sản phẩm</label>
+                    <input type="file" name="image" class="form-control" accept="image/*">
+                    {% if product.image %}
+                    <small class="text-muted">Ảnh hiện tại: {{ product.image }}</small>
+                    {% endif %}
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Giá nhập</label>
+                    <div class="input-group">
+                        <input type="number" name="cost_price" class="form-control" value="{{ product.cost_price }}" min="0" step="1000">
+                        <span class="input-group-text">₫</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Giá bán</label>
+                    <div class="input-group">
+                        <input type="number" name="sell_price" class="form-control" value="{{ product.sell_price }}" min="0" step="1000">
+                        <span class="input-group-text">₫</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Tồn tối thiểu</label>
+                    <input type="number" name="min_quantity" class="form-control" value="{{ product.min_quantity }}" min="0">
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Mô tả</label>
+                    <textarea name="description" class="form-control" rows="3">{{ product.description or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-warning">
+                    <i class="fas fa-save me-1"></i>Cập nhật
+                </button>
+                <a href="{{ url_for('products.detail', id=product.id) }}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

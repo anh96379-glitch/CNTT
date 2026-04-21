@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Chi tiết kiểm kê #{{ check.id }}{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('inventory.index') }}">Kiểm kê</a></li>
+    <li class="breadcrumb-item active">#{{ check.id }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h2><i class="fas fa-clipboard-check me-2 text-primary"></i>Chi tiết kiểm kê #{{ check.id }}</h2>
+    <a href="{{ url_for('inventory.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <small class="text-muted d-block">Sản phẩm</small>
+                <strong>
+                    <a href="{{ url_for('products.detail', id=check.product.id) }}">
+                        {{ check.product.sku }} - {{ check.product.name }}
+                    </a>
+                </strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Người kiểm</small>
+                <strong>{{ check.checked_by_user.full_name }}</strong>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Tồn kho hệ thống</small>
+                <span class="fs-4 fw-bold">{{ check.system_quantity }}</span>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Số lượng thực tế</small>
+                <span class="fs-4 fw-bold">{{ check.actual_quantity }}</span>
+            </div>
+            <div class="col-md-4">
+                <small class="text-muted d-block">Chênh lệch</small>
+                {% if check.difference == 0 %}
+                <span class="fs-4 fw-bold text-success">0 (Khớp)</span>
+                {% elif check.difference > 0 %}
+                <span class="fs-4 fw-bold text-warning">+{{ check.difference }}</span>
+                {% else %}
+                <span class="fs-4 fw-bold text-danger">{{ check.difference }}</span>
+                {% endif %}
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Ngày kiểm kê</small>
+                <strong>{{ check.created_at|datefmt }}</strong>
+            </div>
+            {% if check.reason %}
+            <div class="col-12">
+                <small class="text-muted d-block">Lý do / Ghi chú</small>
+                <span>{{ check.reason }}</span>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if check.difference != 0 %}
+        <div class="alert alert-info mt-3 mb-0">
+            <i class="fas fa-info-circle me-1"></i>
+            Tồn kho đã được điều chỉnh tự động: {{ check.system_quantity }} → {{ check.actual_quantity }}
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

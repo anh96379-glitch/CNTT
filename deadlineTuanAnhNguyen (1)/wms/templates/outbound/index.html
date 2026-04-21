@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Phiếu xuất kho{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Phiếu xuất kho</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2><i class="fas fa-file-export me-2 text-danger"></i>Phiếu xuất kho</h2>
+    <a href="{{ url_for('outbound.create') }}" class="btn btn-danger btn-sm">
+        <i class="fas fa-plus me-1"></i>Tạo phiếu xuất
+    </a>
+</div>
+
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <div class="d-flex gap-2 flex-wrap">
+            <a href="{{ url_for('outbound.index') }}" class="btn btn-sm {% if not current_status %}btn-primary{% else %}btn-outline-primary{% endif %}">Tất cả</a>
+            <a href="?status=pending" class="btn btn-sm {% if current_status == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">Đang chờ</a>
+            <a href="?status=completed" class="btn btn-sm {% if current_status == 'completed' %}btn-success{% else %}btn-outline-success{% endif %}">Hoàn tất</a>
+            <a href="?status=cancelled" class="btn btn-sm {% if current_status == 'cancelled' %}btn-danger{% else %}btn-outline-danger{% endif %}">Đã hủy</a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if orders.items %}
+        <div class="table-responsive">
+            <table class="table table-wms table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Khách hàng</th>
+                        <th>Người tạo</th>
+                        <th>Ngày tạo</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th class="text-center" style="width:80px;">Xem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders.items %}
+                    <tr>
+                        <td><a href="{{ url_for('outbound.detail', id=o.id) }}"><code>{{ o.code }}</code></a></td>
+                        <td>{{ o.customer.name }}</td>
+                        <td>{{ o.created_by_user.full_name }}</td>
+                        <td>{{ o.created_at|datefmt }}</td>
+                        <td>
+                            {% if o.status == 'completed' %}
+                            <span class="badge badge-completed">Hoàn tất</span>
+                            {% elif o.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Đã hủy</span>
+                            {% else %}
+                            <span class="badge badge-pending">Đang chờ</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">{{ o.total_amount|currency }}</td>
+                        <td class="text-center">
+                            <a href="{{ url_for('outbound.detail', id=o.id) }}" class="btn btn-icon btn-outline-primary btn-sm">
+                                <i class="fas fa-eye" style="font-size:0.7rem;"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if orders.pages > 1 %}
+        <div class="d-flex justify-content-center py-3">
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if orders.has_prev %}
+                    <li class="page-item"><a class="page-link" href="?page={{ orders.prev_num }}&status={{ current_status }}">&laquo;</a></li>
+                    {% endif %}
+                    {% for p in orders.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if p %}
+                        <li class="page-item {% if p == orders.page %}active{% endif %}">
+                            <a class="page-link" href="?page={{ p }}&status={{ current_status }}">{{ p }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if orders.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ orders.next_num }}&status={{ current_status }}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-file-export"></i>
+            <p>Chưa có phiếu xuất nào.</p>
+            <a href="{{ url_for('outbound.create') }}" class="btn btn-danger btn-sm"><i class="fas fa-plus me-1"></i>Tạo phiếu xuất</a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

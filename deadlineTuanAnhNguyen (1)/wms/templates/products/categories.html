@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Danh mục sản phẩm{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('products.index') }}">Sản phẩm</a></li>
+    <li class="breadcrumb-item active">Danh mục</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <h2><i class="fas fa-tags me-2 text-primary"></i>Quản lý Danh mục</h2>
+</div>
+
+<div class="row g-3">
+    <!-- Add Form -->
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header"><i class="fas fa-plus me-1"></i>Thêm danh mục</div>
+            <div class="card-body">
+                <form method="POST" action="{{ url_for('products.category_add') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Tên danh mục <span class="text-danger">*</span></label>
+                        <input type="text" name="name" class="form-control" required placeholder="VD: Điện tử">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Mô tả</label>
+                        <textarea name="description" class="form-control" rows="2" placeholder="Mô tả (tùy chọn)"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-plus me-1"></i>Thêm
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- List -->
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-body p-0">
+                {% if categories %}
+                <div class="table-responsive">
+                    <table class="table table-wms table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Tên danh mục</th>
+                                <th>Mô tả</th>
+                                <th class="text-center">Số SP</th>
+                                <th class="text-center" style="width:150px;">Thao tác</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for c in categories %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>
+                                    <strong>{{ c.name }}</strong>
+                                    <span class="d-none edit-form-{{ c.id }}">
+                                        <form method="POST" action="{{ url_for('products.category_edit', id=c.id) }}" class="d-flex gap-1">
+                                            <input type="text" name="name" class="form-control form-control-sm" value="{{ c.name }}" required>
+                                            <input type="text" name="description" class="form-control form-control-sm" value="{{ c.description or '' }}" placeholder="Mô tả">
+                                            <button class="btn btn-sm btn-success"><i class="fas fa-check"></i></button>
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" onclick="toggleEdit({{ c.id }})"><i class="fas fa-times"></i></button>
+                                        </form>
+                                    </span>
+                                </td>
+                                <td><small class="text-muted">{{ c.description or '—' }}</small></td>
+                                <td class="text-center"><span class="badge bg-primary">{{ c.products.count() }}</span></td>
+                                <td class="text-center">
+                                    <button class="btn btn-icon btn-outline-warning btn-sm" onclick="toggleEdit({{ c.id }})" title="Sửa">
+                                        <i class="fas fa-pen" style="font-size:0.7rem;"></i>
+                                    </button>
+                                    {% if current_user.is_admin %}
+                                    <form method="POST" action="{{ url_for('products.category_delete', id=c.id) }}" class="d-inline"
+                                          onsubmit="return confirm('Xóa danh mục {{ c.name }}?')">
+                                        <button class="btn btn-icon btn-outline-danger btn-sm" title="Xóa">
+                                            <i class="fas fa-trash" style="font-size:0.7rem;"></i>
+                                        </button>
+                                    </form>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-folder-open"></i>
+                    <p>Chưa có danh mục nào.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function toggleEdit(id) {
+    document.querySelectorAll('.edit-form-' + id).forEach(el => {
+        el.classList.toggle('d-none');
+    });
+}
+</script>
+{% endblock %}

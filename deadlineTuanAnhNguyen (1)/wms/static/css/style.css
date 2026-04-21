@@ -1,0 +1,61 @@
+/* ===== WMS Custom Styles ===== */
+
+/* Print styles for invoice */
+@media print {
+    .sidebar, .topbar, .no-print { display: none !important; }
+    .main-content { margin: 0 !important; padding: 0 !important; }
+    body { background: #fff; }
+}
+
+/* Select2 / Search input in forms */
+.search-box {
+    position: relative;
+}
+.search-box .form-control {
+    padding-left: 2.5rem;
+    border-radius: 10px;
+}
+.search-box .search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #94a3b8;
+    font-size: 0.85rem;
+}
+
+/* Table row hover highlight */
+.table-wms tbody tr {
+    transition: background 0.1s ease;
+}
+.table-wms tbody tr:hover {
+    background: #f0f7ff;
+}
+
+/* Smooth card animations */
+.card {
+    transition: box-shadow 0.15s ease;
+}
+
+/* Invoice page */
+.invoice-header {
+    border-bottom: 3px solid #1e293b;
+    padding-bottom: 1rem;
+    margin-bottom: 1.5rem;
+}
+.invoice-footer {
+    border-top: 1px solid #e2e8f0;
+    padding-top: 1rem;
+    margin-top: 2rem;
+}
+
+/* Status dot indicator */
+.status-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+}
+.status-dot.active { background: #10b981; }
+.status-dot.inactive { background: #ef4444; }

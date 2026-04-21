@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}NCC: {{ supplier.name }}{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('suppliers.index') }}">Nhà cung cấp</a></li>
+    <li class="breadcrumb-item active">{{ supplier.name }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2><i class="fas fa-truck-field me-2 text-primary"></i>{{ supplier.name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('suppliers.edit', id=supplier.id) }}" class="btn btn-warning btn-sm"><i class="fas fa-pen me-1"></i>Sửa</a>
+        <a href="{{ url_for('suppliers.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><i class="fas fa-info-circle me-1"></i>Thông tin</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <small class="text-muted d-block">Người liên hệ</small>
+                <strong>{{ supplier.contact_person or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Số điện thoại</small>
+                <strong>{{ supplier.phone or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Email</small>
+                <strong>{{ supplier.email or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Mã số thuế</small>
+                <strong>{{ supplier.tax_code or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Địa chỉ</small>
+                <strong>{{ supplier.address or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Ngày tạo</small>
+                <strong>{{ supplier.created_at|datefmt }}</strong>
+            </div>
+            {% if supplier.notes %}
+            <div class="col-12">
+                <small class="text-muted d-block">Ghi chú</small>
+                <span>{{ supplier.notes }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Inbound History -->
+<div class="card">
+    <div class="card-header"><i class="fas fa-history me-1"></i>Lịch sử phiếu nhập (20 gần nhất)</div>
+    <div class="card-body p-0">
+        {% if inbounds %}
+        <div class="table-responsive">
+            <table class="table table-wms table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã phiếu</th>
+                        <th>Ngày tạo</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in inbounds %}
+                    <tr>
+                        <td><a href="{{ url_for('inbound.detail', id=o.id) }}"><code>{{ o.code }}</code></a></td>
+                        <td>{{ o.created_at|datefmt }}</td>
+                        <td>
+                            {% if o.status == 'completed' %}
+                            <span class="badge badge-completed">Hoàn tất</span>
+                            {% elif o.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">Đã hủy</span>
+                            {% else %}
+                            <span class="badge badge-pending">Đang chờ</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">{{ o.total_amount|currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+            <i class="fas fa-file-import"></i>
+            <p>Chưa có phiếu nhập nào từ NCC này.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

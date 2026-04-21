@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Thêm khách hàng{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('customers.index') }}">Khách hàng</a></li>
+    <li class="breadcrumb-item active">Thêm mới</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-user-plus me-2 text-primary"></i>Thêm khách hàng</h2>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Tên khách hàng <span class="text-danger">*</span></label>
+                    <input type="text" name="name" class="form-control" required placeholder="Tên khách hàng / Công ty">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Loại khách hàng</label>
+                    <select name="customer_type" class="form-select">
+                        {% for k, v in customer_types.items() %}
+                        <option value="{{ k }}">{{ v }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Người liên hệ</label>
+                    <input type="text" name="contact_person" class="form-control" placeholder="Họ tên">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">SĐT</label>
+                    <input type="text" name="phone" class="form-control" placeholder="0xxx-xxx-xxx">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" placeholder="email@example.com">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Địa chỉ</label>
+                    <input type="text" name="address" class="form-control" placeholder="Địa chỉ">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Mã số thuế</label>
+                    <input type="text" name="tax_code" class="form-control" placeholder="MST">
+                </div>
+                <div class="col-12">
+                    <label class="form-label">Ghi chú</label>
+                    <textarea name="notes" class="form-control" rows="2" placeholder="Ghi chú (tùy chọn)"></textarea>
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary"><i class="fas fa-save me-1"></i>Lưu</button>
+                <a href="{{ url_for('customers.index') }}" class="btn btn-outline-secondary">Hủy</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

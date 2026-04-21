@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}Quản lý nhân viên{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item active">Quản lý nhân viên</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2><i class="fas fa-users-gear me-2 text-primary"></i>Quản lý nhân viên</h2>
+    <a href="{{ url_for('admin.user_create') }}" class="btn btn-primary btn-sm">
+        <i class="fas fa-user-plus me-1"></i>Thêm nhân viên
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body p-0">
+        {% if users.items %}
+        <div class="table-responsive">
+            <table class="table table-wms table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Tên đăng nhập</th>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>SĐT</th>
+                        <th class="text-center">Vai trò</th>
+                        <th class="text-center">Trạng thái</th>
+                        <th class="text-center" style="width:160px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for u in users.items %}
+                    <tr>
+                        <td><strong>{{ u.username }}</strong></td>
+                        <td>{{ u.full_name }}</td>
+                        <td>{{ u.email }}</td>
+                        <td>{{ u.phone or '—' }}</td>
+                        <td class="text-center">
+                            {% if u.role == 'admin' %}
+                            <span class="badge bg-danger">Admin</span>
+                            {% else %}
+                            <span class="badge bg-primary">Nhân viên</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            {% if u.is_active %}
+                            <span class="badge bg-success">Hoạt động</span>
+                            {% else %}
+                            <span class="badge bg-secondary">Vô hiệu</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">
+                            <a href="{{ url_for('admin.user_edit', id=u.id) }}" class="btn btn-icon btn-outline-warning btn-sm" title="Sửa">
+                                <i class="fas fa-pen" style="font-size:0.7rem;"></i>
+                            </a>
+                            <form method="POST" action="{{ url_for('admin.user_toggle', id=u.id) }}" class="d-inline"
+                                  onsubmit="return confirm('{% if u.is_active %}Vô hiệu hóa{% else %}Kích hoạt{% endif %} tài khoản {{ u.username }}?')">
+                                <button class="btn btn-icon btn-sm {% if u.is_active %}btn-outline-secondary{% else %}btn-outline-success{% endif %}" title="{% if u.is_active %}Vô hiệu hóa{% else %}Kích hoạt{% endif %}">
+                                    <i class="fas {% if u.is_active %}fa-lock{% else %}fa-lock-open{% endif %}" style="font-size:0.7rem;"></i>
+                                </button>
+                            </form>
+                            <form method="POST" action="{{ url_for('admin.user_delete', id=u.id) }}" class="d-inline"
+                                  onsubmit="return confirm('Xóa vĩnh viễn tài khoản {{ u.username }}?')">
+                                <button class="btn btn-icon btn-outline-danger btn-sm" title="Xóa">
+                                    <i class="fas fa-trash" style="font-size:0.7rem;"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if users.pages > 1 %}
+        <div class="d-flex justify-content-center py-3">
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if users.has_prev %}
+                    <li class="page-item"><a class="page-link" href="?page={{ users.prev_num }}">&laquo;</a></li>
+                    {% endif %}
+                    {% for p in users.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if p %}
+                        <li class="page-item {% if p == users.page %}active{% endif %}">
+                            <a class="page-link" href="?page={{ p }}">{{ p }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if users.has_next %}
+                    <li class="page-item"><a class="page-link" href="?page={{ users.next_num }}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state">
+            <i class="fas fa-users"></i>
+            <p>Chưa có nhân viên nào.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

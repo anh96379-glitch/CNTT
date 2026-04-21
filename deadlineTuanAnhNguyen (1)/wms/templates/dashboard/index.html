@@ -1,0 +1,345 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item active">Dashboard</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2><i class="fas fa-chart-pie me-2 text-primary"></i>Dashboard</h2>
+        <p class="text-muted mb-0" style="font-size:0.85rem;">Tổng quan hệ thống kho hàng</p>
+    </div>
+    <div class="text-muted" style="font-size:0.8rem;">
+        <i class="fas fa-calendar me-1"></i>{{ now().strftime('%d/%m/%Y') if now is defined else '' }}
+    </div>
+</div>
+
+<!-- ===== STAT CARDS ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-primary bg-opacity-10 text-primary me-3">
+                    <i class="fas fa-boxes-stacked"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;">Tổng sản phẩm</div>
+                    <div class="fs-4 fw-bold text-dark">{{ total_products }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-success bg-opacity-10 text-success me-3">
+                    <i class="fas fa-coins"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;">Giá trị tồn kho</div>
+                    <div class="fs-5 fw-bold text-dark">{{ stock_value|currency }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-info bg-opacity-10 text-info me-3">
+                    <i class="fas fa-arrow-right-to-bracket"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;">Nhập kho tháng này</div>
+                    <div class="fs-4 fw-bold text-dark">{{ inbound_month }} <small class="text-muted fw-normal" style="font-size:0.7rem;">phiếu</small></div>
+                    <div class="text-success" style="font-size:0.75rem;"><i class="fas fa-arrow-up me-1"></i>{{ inbound_value|currency }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-sm-6 col-xl-3">
+        <div class="card stat-card h-100">
+            <div class="card-body d-flex align-items-center">
+                <div class="stat-icon bg-danger bg-opacity-10 text-danger me-3">
+                    <i class="fas fa-arrow-right-from-bracket"></i>
+                </div>
+                <div>
+                    <div class="text-muted" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.5px;">Xuất kho tháng này</div>
+                    <div class="fs-4 fw-bold text-dark">{{ outbound_month }} <small class="text-muted fw-normal" style="font-size:0.7rem;">phiếu</small></div>
+                    <div class="text-danger" style="font-size:0.75rem;"><i class="fas fa-arrow-down me-1"></i>{{ outbound_value|currency }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== QUICK ACTIONS ===== -->
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('inbound.create') }}" class="btn btn-success btn-sm">
+                <i class="fas fa-plus me-1"></i>Tạo phiếu nhập
+            </a>
+            <a href="{{ url_for('outbound.create') }}" class="btn btn-danger btn-sm">
+                <i class="fas fa-plus me-1"></i>Tạo phiếu xuất
+            </a>
+            <a href="{{ url_for('orders.create') }}" class="btn btn-primary btn-sm">
+                <i class="fas fa-plus me-1"></i>Tạo đơn hàng
+            </a>
+            <a href="{{ url_for('inventory.create') }}" class="btn btn-warning btn-sm">
+                <i class="fas fa-clipboard-check me-1"></i>Kiểm kê
+            </a>
+            {% if pending_orders > 0 %}
+            <a href="{{ url_for('orders.index') }}?status=pending" class="btn btn-outline-primary btn-sm">
+                <i class="fas fa-clock me-1"></i>{{ pending_orders }} đơn chờ duyệt
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- ===== CHARTS ROW ===== -->
+<div class="row g-3 mb-4">
+    <!-- Biểu đồ nhập/xuất -->
+    <div class="col-lg-8">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-chart-bar me-2 text-primary"></i>Biểu đồ Nhập / Xuất kho (6 tháng)</span>
+            </div>
+            <div class="card-body">
+                <canvas id="inoutChart" height="280"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Biểu đồ tròn -->
+    <div class="col-lg-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-chart-pie me-2 text-info"></i>Tỷ lệ Chi phí / Doanh thu tháng
+            </div>
+            <div class="card-body d-flex align-items-center justify-content-center">
+                <canvas id="pieChart" height="220"></canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ===== BOTTOM ROW ===== -->
+<div class="row g-3">
+    <!-- Sản phẩm sắp hết hàng -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <span><i class="fas fa-triangle-exclamation me-2 text-warning"></i>Sản phẩm sắp hết hàng</span>
+                <a href="{{ url_for('products.index') }}?filter=low_stock" class="btn btn-outline-warning btn-sm" style="font-size:0.75rem;">Xem tất cả</a>
+            </div>
+            <div class="card-body p-0">
+                {% if low_stock_products %}
+                <div class="table-responsive">
+                    <table class="table table-wms table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th>SKU</th>
+                                <th>Sản phẩm</th>
+                                <th class="text-center">Tồn kho</th>
+                                <th class="text-center">Tối thiểu</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for p in low_stock_products %}
+                            <tr class="low-stock">
+                                <td><code>{{ p.sku }}</code></td>
+                                <td>{{ p.name|truncate(30) }}</td>
+                                <td class="text-center">
+                                    <span class="badge {% if p.quantity == 0 %}bg-danger{% else %}bg-warning text-dark{% endif %}">
+                                        {{ p.quantity }}
+                                    </span>
+                                </td>
+                                <td class="text-center text-muted">{{ p.min_quantity }}</td>
+                                <td>
+                                    <a href="{{ url_for('products.detail', id=p.id) }}" class="btn btn-icon btn-outline-primary btn-sm" title="Xem">
+                                        <i class="fas fa-eye" style="font-size:0.7rem;"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state">
+                    <i class="fas fa-check-circle text-success"></i>
+                    <p>Tất cả sản phẩm đều đủ hàng!</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Phiếu nhập/xuất gần đây -->
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <i class="fas fa-history me-2 text-secondary"></i>Hoạt động gần đây
+            </div>
+            <div class="card-body p-0">
+                <div class="list-group list-group-flush">
+                    {% for o in recent_inbounds %}
+                    <a href="{{ url_for('inbound.detail', id=o.id) }}" class="list-group-item list-group-item-action d-flex align-items-center py-2">
+                        <div class="rounded-circle bg-success bg-opacity-10 text-success d-flex align-items-center justify-content-center me-3"
+                             style="width:36px;height:36px;min-width:36px;">
+                            <i class="fas fa-arrow-right-to-bracket" style="font-size:0.8rem;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold" style="font-size:0.85rem;">{{ o.code }}</span>
+                                <span class="badge badge-{{ o.status }}">{{ o.status|capitalize }}</span>
+                            </div>
+                            <small class="text-muted">{{ o.supplier.name }} &bull; {{ o.created_at|datefmt }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% for o in recent_outbounds %}
+                    <a href="{{ url_for('outbound.detail', id=o.id) }}" class="list-group-item list-group-item-action d-flex align-items-center py-2">
+                        <div class="rounded-circle bg-danger bg-opacity-10 text-danger d-flex align-items-center justify-content-center me-3"
+                             style="width:36px;height:36px;min-width:36px;">
+                            <i class="fas fa-arrow-right-from-bracket" style="font-size:0.8rem;"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <div class="d-flex justify-content-between">
+                                <span class="fw-semibold" style="font-size:0.85rem;">{{ o.code }}</span>
+                                <span class="badge badge-{{ o.status }}">{{ o.status|capitalize }}</span>
+                            </div>
+                            <small class="text-muted">{{ o.customer.name }} &bull; {{ o.created_at|datefmt }}</small>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    {% if not recent_inbounds and not recent_outbounds %}
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Chưa có hoạt động nào</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fetch chart data from API
+    fetch('{{ url_for("dashboard.chart_data") }}')
+        .then(res => res.json())
+        .then(data => {
+            // ===== BAR CHART: Nhập/Xuất kho =====
+            const ctx1 = document.getElementById('inoutChart').getContext('2d');
+            new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: data.labels,
+                    datasets: [
+                        {
+                            label: 'Nhập kho (₫)',
+                            data: data.inbound,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: 'rgba(16, 185, 129, 1)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                        },
+                        {
+                            label: 'Xuất kho (₫)',
+                            data: data.outbound,
+                            backgroundColor: 'rgba(239, 68, 68, 0.7)',
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1,
+                            borderRadius: 6,
+                            barPercentage: 0.6,
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                            labels: { font: { size: 12, family: 'Inter' }, usePointStyle: true, pointStyleWidth: 12 }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ctx.dataset.label + ': ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + ' ₫';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                font: { size: 11 },
+                                callback: function(v) {
+                                    if (v >= 1000000) return (v/1000000).toFixed(1) + 'M';
+                                    if (v >= 1000) return (v/1000).toFixed(0) + 'K';
+                                    return v;
+                                }
+                            },
+                            grid: { color: '#f1f5f9' }
+                        },
+                        x: {
+                            ticks: { font: { size: 11 } },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+
+            // ===== PIE CHART: Tỷ lệ nhập/xuất tháng hiện tại =====
+            const currentInbound = data.inbound[data.inbound.length - 1] || 0;
+            const currentOutbound = data.outbound[data.outbound.length - 1] || 0;
+
+            const ctx2 = document.getElementById('pieChart').getContext('2d');
+            new Chart(ctx2, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Chi phí nhập kho', 'Doanh thu xuất kho'],
+                    datasets: [{
+                        data: [currentInbound, currentOutbound],
+                        backgroundColor: ['rgba(16, 185, 129, 0.8)', 'rgba(239, 68, 68, 0.8)'],
+                        borderWidth: 0,
+                        hoverOffset: 8,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '65%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { font: { size: 11, family: 'Inter' }, padding: 15, usePointStyle: true }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(ctx) {
+                                    return ctx.label + ': ' + new Intl.NumberFormat('vi-VN').format(ctx.raw) + ' ₫';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(err => console.error('Chart error:', err));
+});
+</script>
+{% endblock %}

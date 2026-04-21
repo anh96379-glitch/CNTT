@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+{% block title %}Thẻ kho{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('reports.index') }}">Báo cáo</a></li>
+    <li class="breadcrumb-item active">Thẻ kho</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2><i class="fas fa-id-card-clip me-2 text-success"></i>Thẻ kho (Stock Card)</h2>
+</div>
+
+<!-- Product Selector -->
+<div class="card mb-3">
+    <div class="card-body py-2">
+        <form method="GET" class="row g-2 align-items-center">
+            <div class="col-md-8">
+                <select name="product_id" class="form-select form-select-sm" onchange="this.form.submit()">
+                    <option value="">-- Chọn sản phẩm --</option>
+                    {% for p in products %}
+                    <option value="{{ p.id }}" {% if p.id == product_id %}selected{% endif %}>
+                        {{ p.sku }} - {{ p.name }} (Tồn: {{ p.quantity }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-4">
+                <button class="btn btn-sm btn-success w-100"><i class="fas fa-search me-1"></i>Xem thẻ kho</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if product %}
+<!-- Product Summary -->
+<div class="card mb-3">
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <small class="text-muted d-block">Sản phẩm</small>
+                <strong>{{ product.sku }} - {{ product.name }}</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Tồn kho hiện tại</small>
+                <span class="fs-4 fw-bold {% if product.is_low_stock %}text-warning{% else %}text-success{% endif %}">{{ product.quantity }}</span>
+                <small class="text-muted">{{ product.unit }}</small>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Giá nhập</small>
+                <strong>{{ product.cost_price|currency }}</strong>
+            </div>
+            <div class="col-md-3">
+                <small class="text-muted d-block">Giá trị tồn</small>
+                <strong class="text-primary">{{ product.stock_value|currency }}</strong>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Transactions Table -->
+<div class="card">
+    <div class="card-header"><i class="fas fa-history me-1"></i>Lịch sử biến động</div>
+    <div class="card-body p-0">
+        {% if transactions and transactions.items %}
+        <div class="table-responsive">
+            <table class="table table-wms table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Thời gian</th>
+                        <th>Loại GD</th>
+                        <th>Mã phiếu</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Thay đổi</th>
+                        <th class="text-end">Sau GD</th>
+                        <th>Ghi chú</th>
+                        <th>Người thực hiện</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for t in transactions.items %}
+                    <tr>
+                        <td>{{ t.created_at|datefmt }}</td>
+                        <td>
+                            {% if t.transaction_type == 'inbound' %}
+                            <span class="badge bg-success">{{ t.type_label }}</span>
+                            {% elif t.transaction_type == 'outbound' %}
+                            <span class="badge bg-danger">{{ t.type_label }}</span>
+                            {% elif t.transaction_type == 'adjustment' %}
+                            <span class="badge bg-warning text-dark">{{ t.type_label }}</span>
+                            {% else %}
+                            <span class="badge bg-secondary">{{ t.type_label }}</span>
+                            {% endif %}
+                        </td>
+                        <td><code>{{ t.reference_code }}</code></td>
+                        <td class="text-end">{{ t.unit_price|currency }}</td>
+                        <td class="text-end">
+                            <span class="fw-bold {% if t.quantity_change > 0 %}text-success{% else %}text-danger{% endif %}">
+                                {{ '%+d'|format(t.quantity_change) }}
+                            </span>
+                        </td>
+                        <td class="text-end fw-bold">{{ t.quantity_after }}</td>
+                        <td><small class="text-muted">{{ t.notes or '' }}</small></td>
+                        <td>{{ t.user.full_name if t.user else '—' }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% if transactions.pages > 1 %}
+        <div class="d-flex justify-content-center py-3">
+            <nav>
+                <ul class="pagination pagination-sm mb-0">
+                    {% if transactions.has_prev %}
+                    <li class="page-item"><a class="page-link" href="?product_id={{ product_id }}&page={{ transactions.prev_num }}">&laquo;</a></li>
+                    {% endif %}
+                    {% for p in transactions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if p %}
+                        <li class="page-item {% if p == transactions.page %}active{% endif %}">
+                            <a class="page-link" href="?product_id={{ product_id }}&page={{ p }}">{{ p }}</a>
+                        </li>
+                        {% else %}
+                        <li class="page-item disabled"><span class="page-link">…</span></li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if transactions.has_next %}
+                    <li class="page-item"><a class="page-link" href="?product_id={{ product_id }}&page={{ transactions.next_num }}">&raquo;</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <div class="empty-state py-4">
+            <i class="fas fa-clock-rotate-left"></i>
+            <p>Chưa có biến động nào cho sản phẩm này.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% elif product_id %}
+<div class="alert alert-warning"><i class="fas fa-exclamation-triangle me-1"></i>Không tìm thấy sản phẩm.</div>
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="fas fa-hand-pointer text-muted" style="font-size:2.5rem;"></i>
+        <p class="text-muted mt-2">Vui lòng chọn sản phẩm để xem thẻ kho.</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

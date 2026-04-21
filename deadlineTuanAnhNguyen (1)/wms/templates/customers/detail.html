@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}KH: {{ customer.name }}{% endblock %}
+
+{% block breadcrumb %}
+<ol class="breadcrumb mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('dashboard.index') }}">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('customers.index') }}">Khách hàng</a></li>
+    <li class="breadcrumb-item active">{{ customer.name }}</li>
+</ol>
+{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+    <h2><i class="fas fa-user me-2 text-primary"></i>{{ customer.name }}</h2>
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('customers.edit', id=customer.id) }}" class="btn btn-warning btn-sm"><i class="fas fa-pen me-1"></i>Sửa</a>
+        <a href="{{ url_for('customers.index') }}" class="btn btn-outline-secondary btn-sm"><i class="fas fa-arrow-left me-1"></i>Quay lại</a>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header"><i class="fas fa-info-circle me-1"></i>Thông tin khách hàng</div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <small class="text-muted d-block">Loại khách hàng</small>
+                <strong>{{ customer_types.get(customer.customer_type, customer.customer_type) }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Người liên hệ</small>
+                <strong>{{ customer.contact_person or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Số điện thoại</small>
+                <strong>{{ customer.phone or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Email</small>
+                <strong>{{ customer.email or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Địa chỉ</small>
+                <strong>{{ customer.address or '—' }}</strong>
+            </div>
+            <div class="col-md-6">
+                <small class="text-muted d-block">Mã số thuế</small>
+                <strong>{{ customer.tax_code or '—' }}</strong>
+            </div>
+            {% if customer.notes %}
+            <div class="col-12">
+                <small class="text-muted d-block">Ghi chú</small>
+                <span>{{ customer.notes }}</span>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Order History -->
+<div class="card">
+    <div class="card-header"><i class="fas fa-history me-1"></i>Đơn hàng gần nhất (20)</div>
+    <div class="card-body p-0">
+        {% if orders %}
+        <div class="table-responsive">
+            <table class="table table-wms table-sm mb-0">
+                <thead>
+                    <tr>
+                        <th>Mã đơn</th>
+                        <th>Ngày tạo</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Tổng tiền</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for o in orders %}
+                    <tr>
+                        <td><a href="{{ url_for('orders.detail', id=o.id) }}"><code>{{ o.code }}</code></a></td>
+                        <td>{{ o.created_at|datefmt }}</td>
+                        <td>
+                            {% if o.status == 'completed' %}
+                            <span class="badge badge-completed">{{ o.status_label }}</span>
+                            {% elif o.status == 'cancelled' %}
+                            <span class="badge badge-cancelled">{{ o.status_label }}</span>
+                            {% elif o.status == 'shipped' %}
+                            <span class="badge badge-shipped">{{ o.status_label }}</span>
+                            {% elif o.status == 'processing' %}
+                            <span class="badge badge-processing">{{ o.status_label }}</span>
+                            {% else %}
+                            <span class="badge badge-pending">{{ o.status_label }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">{{ o.total_amount|currency }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state py-4">
+            <i class="fas fa-shopping-cart"></i>
+            <p>Chưa có đơn hàng nào từ KH này.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
